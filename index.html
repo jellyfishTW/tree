@@ -190,6 +190,18 @@
           <span>已掛上 <strong id="totalCount" class="text-amber-300 font-pixel-en text-xs sm:text-sm">0</strong> 顆祝福</span>
         </div>
 
+        <!-- 資料庫設定 GAS 按鈕 -->
+        <button id="openGasModalBtn" class="pixel-btn pixel-btn-red px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="設定 Google 試算表 GAS 網址">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">試算表設定</span>
+        </button>
+
+        <!-- 手動重新同步按鈕 -->
+        <button id="refreshBtn" class="pixel-btn pixel-btn-blue px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="從試算表重新同步最新裝飾">
+          <span id="refreshIcon">🔄</span>
+          <span class="hidden md:inline">同步</span>
+        </button>
+
         <!-- 8-bit 音樂開關 -->
         <button id="bgmToggleBtn" class="pixel-btn pixel-btn-blue px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="切換 8-bit 聖誕音樂">
           <span id="bgmIcon">🔇</span>
@@ -247,10 +259,10 @@
       <!-- 底部圖例與提示 -->
       <div class="w-full max-w-[540px] mt-3 flex flex-wrap items-center justify-between text-xs text-slate-400 px-1 gap-2">
         <span>💡 提示：點擊或滑鼠移到樹上裝飾可看祝福小卡</span>
-        <span id="connectionStatus" class="flex items-center gap-1.5 text-emerald-400">
-          <span class="w-2 h-2 bg-emerald-400 inline-block animate-pulse"></span>
-          <span>即時連線中</span>
-        </span>
+        <button id="connectionStatus" type="button" class="flex items-center gap-1.5 text-amber-300 hover:underline cursor-pointer text-left">
+          <span class="w-2 h-2 bg-amber-400 inline-block animate-pulse"></span>
+          <span>目前為本機預覽模式，點擊設定可串接 Google 試算表</span>
+        </button>
       </div>
     </div>
 
@@ -353,14 +365,115 @@
     <p>🎄 8-Bit Retro Pixel Christmas Tree • 願每一份像素祝福都溫暖你的冬天 ❄️</p>
   </footer>
 
+  <!-- Google Apps Script 試算表設定彈窗 (Modal) -->
+  <div id="gasSettingsModal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="pixel-box w-full max-w-xl p-4 sm:p-6 my-auto text-slate-100">
+      <!-- 彈窗標題列 -->
+      <div class="flex items-center justify-between border-b-2 border-slate-600 pb-3 mb-4">
+        <h3 class="text-base sm:text-xl font-bold text-amber-300 flex items-center gap-2">
+          <span>⚙️</span> Google 試算表資料庫 (GAS) 設定
+        </h3>
+        <button id="closeGasModalBtn" type="button" class="pixel-btn pixel-btn-red px-2.5 py-0.5 text-xs font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- 網址輸入區 -->
+      <div class="mb-4">
+        <label for="gasUrlInput" class="block text-xs sm:text-sm text-amber-200 mb-1.5 font-bold">
+          Google Apps Script 網頁應用程式部署網址（結尾為 /exec）：
+        </label>
+        <input 
+          type="url" 
+          id="gasUrlInput" 
+          placeholder="https://script.google.com/macros/s/AKfycb.../exec" 
+          class="pixel-input w-full px-3 py-2 text-xs sm:text-sm font-mono"
+        >
+        <p class="text-[11px] text-slate-400 mt-1.5">
+          💡 留空則使用「本機預覽模式」；設定完成後，按右上角「🔗 分享」會自動帶入此網址，朋友打開就能直接連線同一張試算表！
+        </p>
+      </div>
+
+      <!-- 測試與儲存按鈕列 -->
+      <div class="flex flex-wrap items-center gap-2.5 mb-5">
+        <button id="saveAndTestGasBtn" type="button" class="pixel-btn pixel-btn-green px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>🚀</span> 測試連線並重新載入
+        </button>
+        <button id="resetLocalModeBtn" type="button" class="pixel-btn pixel-btn-yellow px-3 py-2 text-xs sm:text-sm">
+          切換回本機預覽
+        </button>
+      </div>
+
+      <!-- 試算表欄位與 GAS 程式碼教學摺疊/區塊 -->
+      <div class="bg-[#090d1a] border-2 border-slate-700 p-3 text-xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-sky-300">📋 試算表設定與 GAS API 程式碼範本</span>
+          <button id="copyGasCodeBtn" type="button" class="pixel-btn pixel-btn-blue px-2.5 py-1 text-[11px]">
+            📄 一鍵複製 GAS 程式碼
+          </button>
+        </div>
+        <ol class="list-decimal list-inside text-slate-300 space-y-1 leading-relaxed">
+          <li>建立 Google 試算表，工作表分頁命名為 <code class="text-amber-300 bg-slate-800 px-1">Ornaments</code>。</li>
+          <li>第一列（A1~G1）填入標題：<code class="text-emerald-300 bg-slate-800 px-1">id, name, message, type, x, y, createdAt</code></li>
+          <li>點選「擴充功能 ＞ Apps Script」貼上程式碼並「部署為網頁應用程式」，存取權限設為 <strong>「所有人 (Anyone)」</strong>。</li>
+        </ol>
+        <pre id="gasCodeSnippet" class="bg-[#04060d] border border-slate-800 p-2 text-[10px] text-slate-300 overflow-x-auto max-h-32 select-all font-mono">const SHEET_NAME = 'Ornaments';
+
+function doGet(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const data = sheet.getDataRange().getValues();
+  const headers = data[0];
+  const rows = data.slice(1);
+  const result = rows.filter(r => r[0] !== '').map(row => {
+    let obj = {};
+    headers.forEach((h, i) => obj[h] = row[i]);
+    return obj;
+  });
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success', data: result }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    const body = JSON.parse(e.postData.contents);
+    const id = Utilities.getUuid();
+    const name = String(body.name || '匿名訪客').slice(0, 20);
+    const message = String(body.message || '').slice(0, 100);
+    const type = String(body.type || 'red_ball');
+    const x = Number(body.x) || 90;
+    const y = Number(body.y) || 120;
+    const createdAt = new Date().toISOString();
+    sheet.appendRow([id, name, message, type, x, y, createdAt]);
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'success',
+      item: { id, name, message, type, x, y, createdAt }
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+
   <!-- 自訂 Toast 訊息通知框 (取代 alert) -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
 
-  <!-- Firebase SDK & 主程式邏輯 -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- 主程式邏輯 (Google Apps Script 試算表 API + 本機預覽備援) -->
+  <script>
+    // ==========================================
+    // 0. 資料庫連線設定區 (可直接在此填入你的 GAS 部署網址)
+    // ==========================================
+    const DEFAULT_GAS_URL = ""; // 例如: "https://script.google.com/macros/s/AKfycb.../exec"
+    const STORAGE_GAS_URL_KEY = "pixel_xmas_gas_url_v1";
+    const STORAGE_LOCAL_ORNAMENTS_KEY = "pixel_xmas_local_ornaments_v1";
+    const POLL_INTERVAL_MS = 15000; // 每 15 秒自動同步一次試算表最新裝飾
 
     // ==========================================
     // 1. 像素藝術圖庫定義 (12x12 網格精細像素畫)
@@ -714,7 +827,8 @@
       searchQuery: '',
       highlightedId: null,   // 點擊右側列表時閃爍定位的 ID
       isSaving: false,
-      user: null
+      isSyncing: false,
+      gasUrl: ''
     };
 
     // 預先建立樹葉有效碰撞區域查詢表 (180x240)
@@ -1039,7 +1153,15 @@
 
     function formatRelativeTime(ts) {
       if (!ts) return '剛剛';
-      const millis = typeof ts === 'number' ? ts : (ts.toMillis ? ts.toMillis() : Date.now());
+      let millis = Date.now();
+      if (typeof ts === 'number') {
+        millis = ts;
+      } else if (typeof ts === 'string') {
+        const parsed = Date.parse(ts);
+        millis = isNaN(parsed) ? Date.now() : parsed;
+      } else if (ts && ts.toMillis) {
+        millis = ts.toMillis();
+      }
       const diffSec = Math.max(1, Math.floor((Date.now() - millis) / 1000));
       if (diffSec < 60) return '剛剛';
       if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分鐘前`;
@@ -1164,15 +1286,21 @@
       const listEl = document.getElementById('recentList');
       totalEl.textContent = state.ornaments.length;
 
+      const toTimestamp = (val) => {
+        if (!val) return 0;
+        if (typeof val === 'number') return val;
+        if (typeof val === 'string') {
+          const p = Date.parse(val);
+          return isNaN(p) ? 0 : p;
+        }
+        return val.toMillis ? val.toMillis() : 0;
+      };
+
       // 依時間新到舊排序
-      const sorted = [...state.ornaments].sort((a, b) => {
-        const ta = typeof a.createdAt === 'number' ? a.createdAt : (a.createdAt?.toMillis ? a.createdAt.toMillis() : 0);
-        const tb = typeof b.createdAt === 'number' ? b.createdAt : (b.createdAt?.toMillis ? b.createdAt.toMillis() : 0);
-        return tb - ta;
-      });
+      const sorted = [...state.ornaments].sort((a, b) => toTimestamp(b.createdAt) - toTimestamp(a.createdAt));
 
       listEl.innerHTML = '';
-      sorted.slice(0, 25).forEach(orn => {
+      sorted.slice(0, 30).forEach(orn => {
         const row = document.createElement('div');
         row.className = 'bg-[#0b1120] hover:bg-[#1e293b] border border-slate-700 px-2.5 py-2 flex items-start gap-2 cursor-pointer transition-colors';
         row.innerHTML = `
@@ -1209,74 +1337,153 @@
     }
 
     // ==========================================
-    // 6. Firebase Firestore 即時連線與儲存
+    // 6. Google Apps Script 試算表 API 串接與本機預覽備援
     // ==========================================
-    let db = null;
-    let auth = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'pixel-christmas-tree-default';
+    let pollTimer = null;
 
-    async function initFirebase() {
+    // 取得目前生效的 GAS 網址（優先順序: URL ?gas= 參數 > localStorage > DEFAULT_GAS_URL）
+    function resolveInitialGasUrl() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramGas = urlParams.get('gas');
+      if (paramGas && paramGas.trim().startsWith('http')) {
+        const cleaned = paramGas.trim();
+        localStorage.setItem(STORAGE_GAS_URL_KEY, cleaned);
+        return cleaned;
+      }
+      const saved = localStorage.getItem(STORAGE_GAS_URL_KEY);
+      if (saved && saved.trim().startsWith('http')) {
+        return saved.trim();
+      }
+      return (DEFAULT_GAS_URL || '').trim();
+    }
+
+    function updateConnectionStatusUI(mode, customText) {
       const statusEl = document.getElementById('connectionStatus');
-      try {
-        if (typeof __firebase_config === 'undefined') {
-          throw new Error('Firebase config missing');
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        // 遵守 RULE 3: 先完成驗證再執行查詢
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        state.user = auth.currentUser;
-
-        onAuthStateChanged(auth, (user) => {
-          state.user = user;
-        });
-
-        // 遵守 RULE 1 & RULE 2: 嚴格路徑與簡單 collection 查詢
-        const ornamentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'ornaments');
-        onSnapshot(
-          ornamentsCol,
-          (snapshot) => {
-            const loaded = [];
-            snapshot.forEach((docSnap) => {
-              loaded.push({ id: docSnap.id, ...docSnap.data() });
-            });
-
-            if (loaded.length > 0) {
-              state.hasRealData = true;
-              state.ornaments = loaded;
-            } else {
-              // 尚無訪客資料時保留示範裝飾，讓畫面溫馨豐富
-              state.hasRealData = false;
-              state.ornaments = [...DEMO_ORNAMENTS];
-            }
-            updateSidebarList();
-          },
-          (error) => {
-            console.error('Firestore 監聽失敗:', error);
-            statusEl.innerHTML = `<span class="w-2 h-2 bg-amber-400 inline-block"></span><span class="text-amber-400">單機展示模式</span>`;
-          }
-        );
-      } catch (err) {
-        console.warn('使用本地演示模式:', err);
-        statusEl.innerHTML = `<span class="w-2 h-2 bg-amber-400 inline-block"></span><span class="text-amber-400">單機展示模式</span>`;
-        updateSidebarList();
+      if (mode === 'gas_connected') {
+        statusEl.className = 'flex items-center gap-1.5 text-emerald-400 hover:underline cursor-pointer text-left';
+        statusEl.innerHTML = `<span class="w-2 h-2 bg-emerald-400 inline-block animate-pulse"></span><span>${customText || '已連線 Google 試算表資料庫 (即時同步)'}</span>`;
+      } else if (mode === 'gas_syncing') {
+        statusEl.className = 'flex items-center gap-1.5 text-sky-300 hover:underline cursor-pointer text-left';
+        statusEl.innerHTML = `<span class="w-2 h-2 bg-sky-400 inline-block animate-ping"></span><span>${customText || '正在與 Google 試算表同步中...'}</span>`;
+      } else if (mode === 'gas_error') {
+        statusEl.className = 'flex items-center gap-1.5 text-rose-400 hover:underline cursor-pointer text-left';
+        statusEl.innerHTML = `<span class="w-2 h-2 bg-rose-400 inline-block"></span><span>${customText || '試算表連線失敗，點擊檢查 GAS 設定'}</span>`;
+      } else {
+        statusEl.className = 'flex items-center gap-1.5 text-amber-300 hover:underline cursor-pointer text-left';
+        statusEl.innerHTML = `<span class="w-2 h-2 bg-amber-400 inline-block animate-pulse"></span><span>${customText || '目前為本機預覽模式，點擊設定可串接 Google 試算表'}</span>`;
       }
     }
 
-    // 儲存新裝飾品到雲端或本地
+    // 讀取本機 LocalStorage 資料
+    function loadLocalPreviewOrnaments() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LOCAL_ORNAMENTS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.hasRealData = true;
+            state.ornaments = [...DEMO_ORNAMENTS, ...parsed];
+            updateSidebarList();
+            return;
+          }
+        }
+      } catch (e) {}
+      state.hasRealData = false;
+      state.ornaments = [...DEMO_ORNAMENTS];
+      updateSidebarList();
+    }
+
+    // 從 Google Apps Script 試算表 API 拉取資料 (GET)
+    async function fetchOrnamentsFromGAS(silent = false) {
+      if (!state.gasUrl) {
+        updateConnectionStatusUI('local');
+        loadLocalPreviewOrnaments();
+        return false;
+      }
+
+      if (state.isSyncing) return false;
+      state.isSyncing = true;
+
+      const refreshIcon = document.getElementById('refreshIcon');
+      if (refreshIcon) refreshIcon.classList.add('animate-spin');
+      if (!silent) {
+        updateConnectionStatusUI('gas_syncing');
+      }
+
+      try {
+        // 加上時間戳避免快取
+        const separator = state.gasUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${state.gasUrl}${separator}_t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const json = await res.json();
+        if (json.status !== 'success' || !Array.isArray(json.data)) {
+          throw new Error(json.message || '回傳格式不正確');
+        }
+
+        const validItems = json.data
+          .filter(row => row && row.name && !isNaN(Number(row.x)) && !isNaN(Number(row.y)))
+          .map((row, idx) => ({
+            id: String(row.id || `gas-${idx}`),
+            name: String(row.name),
+            message: String(row.message || ''),
+            type: String(row.type || 'red_ball'),
+            x: Number(row.x),
+            y: Number(row.y),
+            createdAt: row.createdAt || Date.now()
+          }));
+
+        if (validItems.length > 0) {
+          state.hasRealData = true;
+          state.ornaments = validItems;
+        } else {
+          state.hasRealData = false;
+          state.ornaments = [...DEMO_ORNAMENTS];
+        }
+
+        updateSidebarList();
+        updateConnectionStatusUI('gas_connected');
+        if (!silent) {
+          showToast(`已成功從 Google 試算表同步 ${validItems.length} 筆祝福！🎄`, 'success');
+        }
+        return true;
+      } catch (err) {
+        console.error('讀取 Google 試算表失敗:', err);
+        updateConnectionStatusUI('gas_error');
+        if (!silent) {
+          showToast('讀取 Google 試算表失敗，請確認部署網址與「所有人」權限設定！', 'error');
+        }
+        return false;
+      } finally {
+        state.isSyncing = false;
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function startPollingGAS() {
+      if (pollTimer) clearInterval(pollTimer);
+      if (state.gasUrl) {
+        pollTimer = setInterval(() => {
+          if (!state.isSaving) {
+            fetchOrnamentsFromGAS(true);
+          }
+        }, POLL_INTERVAL_MS);
+      }
+    }
+
+    // 儲存新裝飾品到 Google 試算表 (POST) 或本機預覽
     async function placeNewOrnament(vx, vy) {
       if (state.isSaving) return;
 
       const nameInput = document.getElementById('userNameInput');
       const msgInput = document.getElementById('userMsgInput');
+      const bannerText = document.getElementById('instructionText');
       const name = nameInput.value.trim();
       const message = msgInput.value.trim() || '聖誕快樂！願大家平安喜樂 ✨';
 
@@ -1291,54 +1498,92 @@
         return;
       }
 
+      const tempId = 'temp-' + Date.now();
       const newOrnamentData = {
+        id: tempId,
         type: state.selectedType,
         x: Math.round(vx * 10) / 10,
         y: Math.round(vy * 10) / 10,
         name: name.slice(0, 14),
         message: message.slice(0, 45),
-        uid: state.user?.uid || 'guest',
-        createdAt: Date.now()
+        createdAt: new Date().toISOString()
       };
 
       state.isSaving = true;
       audioEngine.playPlaceSound();
 
+      // 樂觀更新 (Optimistic UI)：立刻把裝飾掛在畫面上，讓體驗零延遲
+      const prevOrnaments = [...state.ornaments];
+      if (!state.hasRealData) {
+        state.ornaments = [...DEMO_ORNAMENTS, newOrnamentData];
+      } else {
+        state.ornaments.push(newOrnamentData);
+      }
+      state.pinnedOrnament = newOrnamentData;
+      state.highlightedId = tempId;
+      showOrnamentCard(newOrnamentData);
+      updateSidebarList();
+
       try {
-        if (db && state.user) {
-          const ornamentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'ornaments');
-          const docRef = await addDoc(ornamentsCol, {
-            ...newOrnamentData,
-            createdAt: serverTimestamp()
+        if (state.gasUrl) {
+          bannerText.textContent = '⏳ 正在將你的裝飾寫入 Google 試算表中...';
+          // 使用 text/plain;charset=utf-8 避開 CORS 預檢請求
+          const res = await fetch(state.gasUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify({
+              name: newOrnamentData.name,
+              message: newOrnamentData.message,
+              type: newOrnamentData.type,
+              x: newOrnamentData.x,
+              y: newOrnamentData.y
+            })
           });
-          // 立即顯示自己剛掛上的卡片
-          const createdObj = { id: docRef.id, ...newOrnamentData };
-          state.pinnedOrnament = createdObj;
-          state.highlightedId = docRef.id;
-          showOrnamentCard(createdObj);
-        } else {
-          // 備援：若無雲端連線則加入本地狀態
-          const localObj = { id: 'local-' + Date.now(), ...newOrnamentData };
-          if (!state.hasRealData) {
-            state.ornaments = [...DEMO_ORNAMENTS, localObj];
-          } else {
-            state.ornaments.push(localObj);
+
+          const json = await res.json();
+          if (json.status !== 'success') {
+            throw new Error(json.message || '試算表寫入失敗');
           }
-          state.pinnedOrnament = localObj;
-          showOrnamentCard(localObj);
+
+          // 用後端回傳的正式資料替換暫時資料
+          const savedItem = json.item ? {
+            ...newOrnamentData,
+            id: String(json.item.id || tempId),
+            createdAt: json.item.createdAt || newOrnamentData.createdAt
+          } : newOrnamentData;
+
+          state.hasRealData = true;
+          state.ornaments = state.ornaments.map(o => o.id === tempId ? savedItem : o);
+          state.pinnedOrnament = savedItem;
+          state.highlightedId = savedItem.id;
+          showOrnamentCard(savedItem);
           updateSidebarList();
+          showToast(`太棒了！${name} 的裝飾已寫入 Google 試算表 🎄✨`, 'success');
+        } else {
+          // 本機預覽模式：存入 localStorage
+          const existingLocal = JSON.parse(localStorage.getItem(STORAGE_LOCAL_ORNAMENTS_KEY) || '[]');
+          existingLocal.push(newOrnamentData);
+          localStorage.setItem(STORAGE_LOCAL_ORNAMENTS_KEY, JSON.stringify(existingLocal));
+          state.hasRealData = true;
+          showToast(`已掛上 ${name} 的裝飾（本機預覽模式）🎄`, 'success');
         }
 
-        showToast(`太棒了！${name} 的裝飾已掛上聖誕樹 🎄✨`, 'success');
-        // 自動將搜尋框同步為自己的名字（可選，這裡維持清空並高光 3 秒）
         setTimeout(() => {
           state.highlightedId = null;
         }, 3500);
       } catch (err) {
         console.error('儲存裝飾失敗:', err);
-        showToast('掛上裝飾時發生一點小問題，請再試一次！', 'error');
+        // 寫入失敗時還原畫面並提示
+        state.ornaments = prevOrnaments;
+        state.pinnedOrnament = null;
+        showOrnamentCard(null);
+        updateSidebarList();
+        showToast('寫入 Google 試算表失敗，請檢查 GAS 網址或權限設定！', 'error');
       } finally {
         state.isSaving = false;
+        bannerText.textContent = '點擊聖誕樹上的綠色枝葉，即可掛上你選的裝飾品！';
       }
     }
 
@@ -1353,110 +1598,110 @@
       const hit = findOrnamentAt(pos.x, pos.y);
       state.hoveredOrnament = hit;
 
-      if (hit) {
-        canvas.style.cursor = 'pointer';
-        showOrnamentCard(hit);
-      } else {
-        canvas.style.cursor = isValidTreeSpot(pos.x, pos.y) ? 'crosshair' : 'not-allowed';
-        if (state.pinnedOrnament) {
-          showOrnamentCard(state.pinnedOrnament);
-        } else {
-          showOrnamentCard(null);
-        }
-      }
-    });
-
-    canvas.addEventListener('mouseleave', () => {
-      state.hoverPos = null;
-      state.hoveredOrnament = null;
-      if (!state.pinnedOrnament) {
-        showOrnamentCard(null);
-      }
-    });
-
-    // 畫布點擊（查看現有裝飾 OR 掛上新裝飾）
-    canvas.addEventListener('click', (e) => {
-      const pos = getVirtualCoords(e.clientX, e.clientY);
-      const hit = findOrnamentAt(pos.x, pos.y);
-
-      if (hit) {
-        // 點擊到現有裝飾：固定顯示它的祝福小卡
-        state.pinnedOrnament = hit;
-        audioEngine.playPopSound();
-        showOrnamentCard(hit);
-      } else {
-        // 取消固定並嘗試掛上新裝飾
-        state.pinnedOrnament = null;
-        showOrnamentCard(null);
-        placeNewOrnament(pos.x, pos.y);
-      }
-    });
-
-    // 觸控支援 (手機平板)
-    canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        const touch = e.touches[0];
-        const pos = getVirtualCoords(touch.clientX, touch.clientY);
-        state.hoverPos = pos;
-      }
-    }, { passive: true });
-
-    // 音樂開關按鈕
-    const bgmBtn = document.getElementById('bgmToggleBtn');
-    const bgmIcon = document.getElementById('bgmIcon');
-    const bgmText = document.getElementById('bgmText');
-    bgmBtn.addEventListener('click', () => {
-      const playing = audioEngine.toggleBGM();
-      bgmIcon.textContent = playing ? '🎵' : '🔇';
-      bgmText.textContent = playing ? '音樂: 開' : '音樂: 關';
-      showToast(playing ? '已開啟 8-bit 聖誕音樂盒 🎶' : '已關閉背景音樂', 'info');
-    });
-
-    // 截圖下載留念
-    document.getElementById('screenshotBtn').addEventListener('click', () => {
-      try {
-        // 暫時隱藏預覽框再匯出乾淨畫面
-        const prevHover = state.hoverPos;
-        state.hoverPos = null;
-        ctx.clearRect(0, 0, VW, VH);
-        drawScene(performance.now());
-        drawOrnaments(performance.now());
-        drawAndUpdateSnow();
-
-        // 輸出放大 3 倍 (540x720) 的高清晰無模糊像素圖
-        const exportCanvas = document.createElement('canvas');
-        exportCanvas.width = VW * 3;
-        exportCanvas.height = VH * 3;
-        const ectx = exportCanvas.getContext('2d');
-        ectx.imageSmoothingEnabled = false;
-        ectx.drawImage(canvas, 0, 0, exportCanvas.width, exportCanvas.height);
-
-        const link = document.createElement('a');
-        link.download = `pixel-christmas-tree-${new Date().toISOString().slice(0,10)}.png`;
-        link.href = exportCanvas.toDataURL('image/png');
-        link.click();
-
-        state.hoverPos = prevHover;
-        showToast('聖誕樹像素紀念照已下載！📷🎄', 'success');
-      } catch (e) {
-        showToast('截圖匯出失敗，請稍後再試', 'error');
-      }
-    });
-
-    // 分享網址按鈕 (使用 execCommand 相容 iframe 環境)
+    // 分享網址按鈕 (若已設定 GAS 網址，自動附帶 ?gas=... 讓朋友開啟即連線同一張試算表)
     document.getElementById('shareBtn').addEventListener('click', () => {
-      const shareText = `快來一起裝飾這棵復古像素聖誕樹，掛上你的專屬裝飾與名字吧！🎄✨ ${window.location.href}`;
+      let shareUrl = window.location.origin + window.location.pathname;
+      if (state.gasUrl) {
+        shareUrl += `?gas=${encodeURIComponent(state.gasUrl)}`;
+      }
+      const shareText = `快來一起裝飾這棵復古像素聖誕樹，掛上你的專屬裝飾與名字吧！🎄✨ ${shareUrl}`;
       const tempInput = document.createElement('textarea');
       tempInput.value = shareText;
       document.body.appendChild(tempInput);
       tempInput.select();
       try {
         document.execCommand('copy');
-        showToast('已複製邀請訊息與網址！快貼給朋友一起來裝飾吧 🔗', 'success');
+        showToast(
+          state.gasUrl
+            ? '已複製含試算表連線的邀請連結！朋友打開即可一起裝飾 🔗'
+            : '已複製邀請訊息與網址！🔗',
+          'success'
+        );
       } catch (err) {
         showToast('請複製瀏覽器上方網址分享給朋友喔！', 'info');
       }
       document.body.removeChild(tempInput);
+    });
+
+    // GAS 試算表設定彈窗控制
+    const gasModal = document.getElementById('gasSettingsModal');
+    const gasUrlInput = document.getElementById('gasUrlInput');
+
+    function openGasModal() {
+      gasUrlInput.value = state.gasUrl || '';
+      gasModal.classList.remove('hidden');
+    }
+
+    function closeGasModal() {
+      gasModal.classList.add('hidden');
+    }
+
+    document.getElementById('openGasModalBtn').addEventListener('click', openGasModal);
+    document.getElementById('connectionStatus').addEventListener('click', openGasModal);
+    document.getElementById('closeGasModalBtn').addEventListener('click', closeGasModal);
+
+    // 點擊遮罩背景關閉彈窗
+    gasModal.addEventListener('click', (e) => {
+      if (e.target === gasModal) closeGasModal();
+    });
+
+    // 測試連線並儲存 GAS 網址
+    document.getElementById('saveAndTestGasBtn').addEventListener('click', async () => {
+      const inputVal = gasUrlInput.value.trim();
+      if (!inputVal) {
+        showToast('請先貼上 Google Apps Script 部署網址（結尾為 /exec）！', 'warn');
+        gasUrlInput.focus();
+        return;
+      }
+      if (!inputVal.startsWith('https://script.google.com/')) {
+        showToast('網址格式似乎不正確，應為 https://script.google.com/... 開頭', 'warn');
+      }
+
+      state.gasUrl = inputVal;
+      localStorage.setItem(STORAGE_GAS_URL_KEY, inputVal);
+      const ok = await fetchOrnamentsFromGAS(false);
+      if (ok) {
+        startPollingGAS();
+        closeGasModal();
+      }
+    });
+
+    // 切換回本機預覽模式
+    document.getElementById('resetLocalModeBtn').addEventListener('click', () => {
+      state.gasUrl = '';
+      gasUrlInput.value = '';
+      localStorage.removeItem(STORAGE_GAS_URL_KEY);
+      if (pollTimer) clearInterval(pollTimer);
+      updateConnectionStatusUI('local');
+      loadLocalPreviewOrnaments();
+      showToast('已切換為本機預覽模式 🎄', 'info');
+      closeGasModal();
+    });
+
+    // 一鍵複製 GAS 程式碼範本
+    document.getElementById('copyGasCodeBtn').addEventListener('click', () => {
+      const codeText = document.getElementById('gasCodeSnippet').textContent;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = codeText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製 Google Apps Script 程式碼！快貼到試算表部署吧 📋', 'success');
+      } catch (e) {
+        showToast('複製失敗，請手動全選程式碼複製', 'error');
+      }
+      document.body.removeChild(tempArea);
+    });
+
+    // 手動同步按鈕
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      if (!state.gasUrl) {
+        showToast('目前為本機預覽模式，請先設定 Google 試算表網址 ⚙️', 'info');
+        openGasModal();
+        return;
+      }
+      fetchOrnamentsFromGAS(false);
     });
 
     // 搜尋名字高亮功能
@@ -1499,8 +1744,14 @@
     // ==========================================
     window.addEventListener('load', () => {
       renderOrnamentPalette();
-      updateSidebarList();
-      initFirebase();
+      state.gasUrl = resolveInitialGasUrl();
+      if (state.gasUrl) {
+        fetchOrnamentsFromGAS(true);
+        startPollingGAS();
+      } else {
+        updateConnectionStatusUI('local');
+        loadLocalPreviewOrnaments();
+      }
       requestAnimationFrame(animate);
     });
   </script>
