@@ -190,14 +190,8 @@
           <span>已掛上 <strong id="totalCount" class="text-amber-300 font-pixel-en text-xs sm:text-sm">0</strong> 顆祝福</span>
         </div>
 
-        <!-- 資料庫設定 GAS 按鈕 -->
-        <button id="openGasModalBtn" class="pixel-btn pixel-btn-red px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="設定 Google 試算表 GAS 網址">
-          <span>⚙️</span>
-          <span class="hidden sm:inline">試算表設定</span>
-        </button>
-
         <!-- 手動重新同步按鈕 -->
-        <button id="refreshBtn" class="pixel-btn pixel-btn-blue px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="從試算表重新同步最新裝飾">
+        <button id="refreshBtn" class="pixel-btn pixel-btn-blue px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="重新同步最新裝飾">
           <span id="refreshIcon">🔄</span>
           <span class="hidden md:inline">同步</span>
         </button>
@@ -259,10 +253,10 @@
       <!-- 底部圖例與提示 -->
       <div class="w-full max-w-[540px] mt-3 flex flex-wrap items-center justify-between text-xs text-slate-400 px-1 gap-2">
         <span>💡 提示：點擊或滑鼠移到樹上裝飾可看祝福小卡</span>
-        <button id="connectionStatus" type="button" class="flex items-center gap-1.5 text-amber-300 hover:underline cursor-pointer text-left">
-          <span class="w-2 h-2 bg-amber-400 inline-block animate-pulse"></span>
-          <span>目前為本機預覽模式，點擊設定可串接 Google 試算表</span>
-        </button>
+        <div id="connectionStatus" class="flex items-center gap-1.5 text-emerald-400 text-left">
+          <span class="w-2 h-2 bg-emerald-400 inline-block animate-pulse"></span>
+          <span>正在連線至共享聖誕樹...</span>
+        </div>
       </div>
     </div>
 
@@ -365,115 +359,16 @@
     <p>🎄 8-Bit Retro Pixel Christmas Tree • 願每一份像素祝福都溫暖你的冬天 ❄️</p>
   </footer>
 
-  <!-- Google Apps Script 試算表設定彈窗 (Modal) -->
-  <div id="gasSettingsModal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="pixel-box w-full max-w-xl p-4 sm:p-6 my-auto text-slate-100">
-      <!-- 彈窗標題列 -->
-      <div class="flex items-center justify-between border-b-2 border-slate-600 pb-3 mb-4">
-        <h3 class="text-base sm:text-xl font-bold text-amber-300 flex items-center gap-2">
-          <span>⚙️</span> Google 試算表資料庫 (GAS) 設定
-        </h3>
-        <button id="closeGasModalBtn" type="button" class="pixel-btn pixel-btn-red px-2.5 py-0.5 text-xs font-bold">
-          ✕
-        </button>
-      </div>
-
-      <!-- 網址輸入區 -->
-      <div class="mb-4">
-        <label for="gasUrlInput" class="block text-xs sm:text-sm text-amber-200 mb-1.5 font-bold">
-          Google Apps Script 網頁應用程式部署網址（結尾為 /exec）：
-        </label>
-        <input 
-          type="url" 
-          id="gasUrlInput" 
-          placeholder="https://script.google.com/macros/s/AKfycb.../exec" 
-          class="pixel-input w-full px-3 py-2 text-xs sm:text-sm font-mono"
-        >
-        <p class="text-[11px] text-slate-400 mt-1.5">
-          💡 留空則使用「本機預覽模式」；設定完成後，按右上角「🔗 分享」會自動帶入此網址，朋友打開就能直接連線同一張試算表！
-        </p>
-      </div>
-
-      <!-- 測試與儲存按鈕列 -->
-      <div class="flex flex-wrap items-center gap-2.5 mb-5">
-        <button id="saveAndTestGasBtn" type="button" class="pixel-btn pixel-btn-green px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5">
-          <span>🚀</span> 測試連線並重新載入
-        </button>
-        <button id="resetLocalModeBtn" type="button" class="pixel-btn pixel-btn-yellow px-3 py-2 text-xs sm:text-sm">
-          切換回本機預覽
-        </button>
-      </div>
-
-      <!-- 試算表欄位與 GAS 程式碼教學摺疊/區塊 -->
-      <div class="bg-[#090d1a] border-2 border-slate-700 p-3 text-xs space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-sky-300">📋 試算表設定與 GAS API 程式碼範本</span>
-          <button id="copyGasCodeBtn" type="button" class="pixel-btn pixel-btn-blue px-2.5 py-1 text-[11px]">
-            📄 一鍵複製 GAS 程式碼
-          </button>
-        </div>
-        <ol class="list-decimal list-inside text-slate-300 space-y-1 leading-relaxed">
-          <li>建立 Google 試算表，工作表分頁命名為 <code class="text-amber-300 bg-slate-800 px-1">Ornaments</code>。</li>
-          <li>第一列（A1~G1）填入標題：<code class="text-emerald-300 bg-slate-800 px-1">id, name, message, type, x, y, createdAt</code></li>
-          <li>點選「擴充功能 ＞ Apps Script」貼上程式碼並「部署為網頁應用程式」，存取權限設為 <strong>「所有人 (Anyone)」</strong>。</li>
-        </ol>
-        <pre id="gasCodeSnippet" class="bg-[#04060d] border border-slate-800 p-2 text-[10px] text-slate-300 overflow-x-auto max-h-32 select-all font-mono">const SHEET_NAME = 'Ornaments';
-
-function doGet(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-  const data = sheet.getDataRange().getValues();
-  const headers = data[0];
-  const rows = data.slice(1);
-  const result = rows.filter(r => r[0] !== '').map(row => {
-    let obj = {};
-    headers.forEach((h, i) => obj[h] = row[i]);
-    return obj;
-  });
-  return ContentService.createTextOutput(JSON.stringify({ status: 'success', data: result }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.tryLock(10000);
-  try {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-    const body = JSON.parse(e.postData.contents);
-    const id = Utilities.getUuid();
-    const name = String(body.name || '匿名訪客').slice(0, 20);
-    const message = String(body.message || '').slice(0, 100);
-    const type = String(body.type || 'red_ball');
-    const x = Number(body.x) || 90;
-    const y = Number(body.y) || 120;
-    const createdAt = new Date().toISOString();
-    sheet.appendRow([id, name, message, type, x, y, createdAt]);
-    return ContentService.createTextOutput(JSON.stringify({
-      status: 'success',
-      item: { id, name, message, type, x, y, createdAt }
-    })).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}</pre>
-      </div>
-    </div>
-  </div>
-
   <!-- 自訂 Toast 訊息通知框 (取代 alert) -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
 
-  <!-- 主程式邏輯 (Google Apps Script 試算表 API + 本機預覽備援) -->
+  <!-- 主程式邏輯 (Google Apps Script 試算表資料庫串接) -->
   <script>
     // ==========================================
-    // 0. 資料庫連線設定區 (可直接在此填入你的 GAS 部署網址)
+    // 0. 資料庫連線設定區 (正式 Google Apps Script API)
     // ==========================================
-    const DEFAULT_GAS_URL = ""; // 例如: "https://script.google.com/macros/s/AKfycb.../exec"
-    const STORAGE_GAS_URL_KEY = "pixel_xmas_gas_url_v1";
-    const STORAGE_LOCAL_ORNAMENTS_KEY = "pixel_xmas_local_ornaments_v1";
-    const POLL_INTERVAL_MS = 15000; // 每 15 秒自動同步一次試算表最新裝飾
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyReGgKPqonkquvnNbtH3Qv0dfLkk5uyxDw09NgamCFb-j_Z5ZRAGSy5DGQh74-V1K7/exec';
+    const POLL_INTERVAL_MS = 15000; // 每 15 秒自動同步一次最新裝飾
 
     // ==========================================
     // 1. 像素藝術圖庫定義 (12x12 網格精細像素畫)
@@ -827,8 +722,7 @@ function doPost(e) {
       searchQuery: '',
       highlightedId: null,   // 點擊右側列表時閃爍定位的 ID
       isSaving: false,
-      isSyncing: false,
-      gasUrl: ''
+      isSyncing: false
     };
 
     // 預先建立樹葉有效碰撞區域查詢表 (180x240)
@@ -870,360 +764,239 @@ function doPost(e) {
     }
 
     // ==========================================
-    // 4. 像素背景、星星、雪花與聖誕樹繪製引擎
+    // 4. 像素聖誕樹渲染與動畫引擎 (180x240)
     // ==========================================
     const canvas = document.getElementById('treeCanvas');
-    const ctx = canvas.getContext('2d');
     canvas.width = VW;
     canvas.height = VH;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
 
-    // 背景夜空星星
-    const bgStars = Array.from({ length: 42 }, () => ({
-      x: Math.floor(Math.random() * VW),
-      y: Math.floor(Math.random() * 195),
-      size: Math.random() > 0.8 ? 2 : 1,
-      phase: Math.random() * Math.PI * 2
+    // 預先生成夜空星星與飄落雪花粒子
+    const stars = Array.from({ length: 34 }, (_, i) => ({
+      x: (i * 37 + 13) % VW,
+      y: (i * 23 + 7) % 145,
+      size: i % 5 === 0 ? 2 : 1,
+      phase: i * 0.7
     }));
 
-    // 飄落雪花
-    const snowflakes = Array.from({ length: 55 }, () => ({
-      x: Math.random() * VW,
-      y: Math.random() * VH,
-      speedY: 0.18 + Math.random() * 0.28,
-      drift: (Math.random() - 0.5) * 0.15,
-      size: Math.random() > 0.75 ? 2 : 1
+    const snowflakes = Array.from({ length: 42 }, (_, i) => ({
+      x: (i * 29 + 5) % VW,
+      y: (i * 19) % VH,
+      speedY: 0.14 + (i % 4) * 0.06,
+      driftPhase: i * 0.5,
+      size: i % 6 === 0 ? 2 : 1
     }));
 
-    // 樹上內建的閃爍小彩燈座標
+    // 聖誕樹上的固定彩燈座標
     const fairyLights = [
-      { x: 84, y: 58, color: '#ef4444' }, { x: 97, y: 64, color: '#fbbf24' },
-      { x: 76, y: 84, color: '#38bdf8' }, { x: 91, y: 90, color: '#f472b6' }, { x: 105, y: 86, color: '#fbbf24' },
-      { x: 67, y: 118, color: '#fbbf24' }, { x: 83, y: 124, color: '#ef4444' }, { x: 99, y: 121, color: '#38bdf8' }, { x: 114, y: 126, color: '#a3e635' },
-      { x: 56, y: 158, color: '#f472b6' }, { x: 74, y: 166, color: '#fbbf24' }, { x: 90, y: 162, color: '#38bdf8' }, { x: 107, y: 168, color: '#ef4444' }, { x: 124, y: 160, color: '#fbbf24' },
-      { x: 48, y: 184, color: '#38bdf8' }, { x: 68, y: 186, color: '#ef4444' }, { x: 112, y: 186, color: '#fbbf24' }, { x: 132, y: 184, color: '#f472b6' }
+      { x: 86, y: 52 }, { x: 95, y: 60 }, { x: 78, y: 68 }, { x: 102, y: 72 },
+      { x: 72, y: 86 }, { x: 90, y: 92 }, { x: 110, y: 96 }, { x: 64, y: 106 },
+      { x: 82, y: 116 }, { x: 100, y: 122 }, { x: 118, y: 132 }, { x: 56, y: 138 },
+      { x: 74, y: 148 }, { x: 92, y: 152 }, { x: 112, y: 162 }, { x: 128, y: 174 },
+      { x: 48, y: 176 }, { x: 68, y: 182 }, { x: 90, y: 184 }, { x: 110, y: 184 }
     ];
+    const lightColors = ['#ef4444', '#fbbf24', '#38bdf8', '#f472b6', '#a3e635'];
 
-    // 繪製 pixel 矩形輔助
-    function pxRect(x, y, w, h, color) {
-      ctx.fillStyle = color;
-      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    function drawPixelStar(cx, cy, tick) {
+      const pulse = Math.sin(tick * 0.08) > 0;
+      ctx.fillStyle = pulse ? '#fef08a' : '#fbbf24';
+      // 十字光芒與中心
+      ctx.fillRect(cx - 1, cy - 6, 3, 13);
+      ctx.fillRect(cx - 6, cy - 1, 13, 3);
+      ctx.fillRect(cx - 3, cy - 3, 7, 7);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 1, cy - 1, 3, 3);
+      if (pulse) {
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.45)';
+        ctx.fillRect(cx - 8, cy, 1, 1);
+        ctx.fillRect(cx + 8, cy, 1, 1);
+        ctx.fillRect(cx, cy - 8, 1, 1);
+        ctx.fillRect(cx, cy + 8, 1, 1);
+      }
     }
 
-    // 繪製靜態場景（夜空、月亮、遠山、樹幹、層次像素聖誕樹、樹頂大星星、樹下禮物盒）
-    function drawScene(time) {
-      // 1. 深邃夜空漸層條紋 (像素風色帶)
-      pxRect(0, 0, VW, 60, '#080d1e');
-      pxRect(0, 60, VW, 60, '#0c142c');
-      pxRect(0, 120, VW, 80, '#111d3d');
+    function drawGiftBox(x, y, w, h, boxColor, shadowColor, ribbonColor) {
+      ctx.fillStyle = boxColor;
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = shadowColor;
+      ctx.fillRect(x + w - 3, y, 3, h);
+      ctx.fillRect(x, y + h - 2, w, 2);
+      // 緞帶
+      ctx.fillStyle = ribbonColor;
+      const midX = x + Math.floor(w / 2) - 1;
+      const midY = y + Math.floor(h / 2) - 1;
+      ctx.fillRect(midX, y, 2, h);
+      ctx.fillRect(x, midY, w, 2);
+      // 蝴蝶結
+      ctx.fillRect(midX - 2, y - 2, 2, 2);
+      ctx.fillRect(midX + 2, y - 2, 2, 2);
+    }
 
-      // 2. 閃爍夜空星星
-      bgStars.forEach(s => {
-        const blink = Math.sin(time * 0.003 + s.phase);
-        if (blink > -0.3) {
-          ctx.fillStyle = blink > 0.5 ? '#ffffff' : '#94a3b8';
+    function drawScene(tick) {
+      // 1. 深藍漸層夜空
+      ctx.fillStyle = '#090d1e';
+      ctx.fillRect(0, 0, VW, 90);
+      ctx.fillStyle = '#0d152e';
+      ctx.fillRect(0, 90, VW, 75);
+      ctx.fillStyle = '#132042';
+      ctx.fillRect(0, 165, VW, 42);
+
+      // 2. 夜空彎月與閃爍星星
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(24, 20, 10, 10);
+      ctx.fillRect(22, 22, 14, 6);
+      ctx.fillStyle = '#090d1e';
+      ctx.fillRect(28, 19, 9, 9);
+
+      stars.forEach((s) => {
+        const twinkle = Math.sin(tick * 0.05 + s.phase);
+        if (twinkle > -0.4) {
+          ctx.fillStyle = twinkle > 0.5 ? '#ffffff' : '#94a3b8';
           ctx.fillRect(s.x, s.y, s.size, s.size);
         }
       });
 
-      // 3. 像素彎月 (左上角)
-      pxRect(22, 18, 12, 12, '#fef08a');
-      pxRect(20, 20, 16, 8, '#fef08a');
-      pxRect(26, 17, 10, 10, '#080d1e');
-      pxRect(25, 19, 12, 7, '#080d1e');
-
-      // 4. 遠景雪山剪影
+      // 3. 遠景像素小山丘與雪地地面
+      ctx.fillStyle = '#1e293b';
       for (let x = 0; x < VW; x++) {
-        const h1 = Math.floor(Math.sin(x * 0.04) * 10 + Math.cos(x * 0.09) * 5 + 28);
-        pxRect(x, 200 - h1, 1, h1, '#162447');
+        const hill = Math.floor(Math.sin(x * 0.04) * 5 + Math.cos(x * 0.02) * 4);
+        ctx.fillRect(x, 196 + hill, 1, 20);
       }
 
-      // 5. 積雪地面
-      pxRect(0, 196, VW, 44, '#cbd5e1');
-      pxRect(0, 196, VW, 5, '#ffffff');
-      pxRect(0, 201, VW, 3, '#e2e8f0');
-      // 地面雪丘陰影紋理
-      pxRect(15, 212, 28, 3, '#94a3b8');
-      pxRect(130, 218, 34, 3, '#94a3b8');
-      pxRect(60, 228, 45, 3, '#94a3b8');
+      // 積雪大地
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, 205, VW, 35);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 205, VW, 8);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(35, 214, 110, 4); // 樹下陰影
 
-      // 6. 聖誕樹樹幹
-      pxRect(81, 188, 18, 16, '#451a03');
-      pxRect(84, 188, 12, 16, '#78350f');
-      pxRect(87, 188, 4, 16, '#92400e');
+      // 4. 聖誕樹樹幹
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(81, 188, 18, 22);
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(92, 188, 7, 22);
 
-      // 7. 四層像素聖誕樹枝葉 (由下往上疊加，營造立體陰影與鋸齒葉緣)
+      // 5. 四層立體像素聖誕樹枝葉 (自下而上疊加)
+      const tiers = [
+        { topY: 136, botY: 192, topW: 36, botW: 116 },
+        { topY: 98, botY: 152, topW: 26, botW: 92 },
+        { topY: 64, botY: 112, topW: 16, botW: 68 },
+        { topY: 36, botY: 76, topW: 4, botW: 44 }
+      ];
       const cx = 90;
-      const drawTreeTier = (topY, botY, topW, botW) => {
-        for (let y = topY; y <= botY; y++) {
-          const progress = (y - topY) / (botY - topY);
-          // 加上像素鋸齒波紋
-          const jag = (y % 4 === 0) ? 2 : 0;
-          const halfW = Math.floor((topW + (botW - topW) * progress) / 2) + jag;
+
+      tiers.forEach((t) => {
+        for (let y = t.topY; y <= t.botY; y++) {
+          const progress = (y - t.topY) / (t.botY - t.topY);
+          // 鋸齒狀樹枝邊緣
+          const sawtooth = (y % 4 === 0) ? 2 : 0;
+          const halfW = Math.floor((t.topW + (t.botW - t.topW) * progress) / 2) + sawtooth;
           const leftX = cx - halfW;
-          const width = halfW * 2;
+          const width = halfW * 2 + 1;
 
-          // 深色外框輪廓
-          pxRect(leftX - 1, y, width + 2, 1, '#052e16');
+          // 主體翠綠色
+          ctx.fillStyle = '#15803d';
+          ctx.fillRect(leftX, y, width, 1);
 
-          // 底部陰影列
-          if (y >= botY - 2) {
-            pxRect(leftX, y, width, 1, '#064e3b');
-          } else {
-            // 主體翠綠
-            pxRect(leftX, y, width, 1, '#15803d');
-            // 左側受光面亮綠
-            const highlightW = Math.max(2, Math.floor(width * 0.35));
-            pxRect(leftX + 1, y, highlightW, 1, '#22c55e');
-            // 偶爾點綴淺綠針葉高光
-            if (y % 3 === 0 && width > 10) {
-              pxRect(leftX + 3, y, 2, 1, '#4ade80');
+          // 左側受光亮綠
+          const lightW = Math.max(2, Math.floor(width * 0.35));
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(leftX + 1, y, lightW, 1);
+
+          // 右側深綠陰影
+          const shadowW = Math.max(2, Math.floor(width * 0.28));
+          ctx.fillStyle = '#14532d';
+          ctx.fillRect(leftX + width - shadowW, y, shadowW, 1);
+
+          // 枝葉底部雪邊點綴
+          if (y === t.botY || y === t.botY - 1) {
+            ctx.fillStyle = y === t.botY ? '#e2e8f0' : '#0f3d22';
+            for (let sx = leftX + 2; sx < leftX + width - 2; sx += 4) {
+              ctx.fillRect(sx, y, 2, 1);
             }
           }
         }
-      };
-
-      drawTreeTier(136, 192, 34, 114); // 第四層（最底）
-      drawTreeTier(98, 152, 24, 90);   // 第三層
-      drawTreeTier(64, 112, 14, 66);   // 第二層
-      drawTreeTier(36, 76, 2, 42);     // 第一層（樹梢）
-
-      // 8. 樹下像素禮物盒
-      // 左邊紅金禮物盒
-      pxRect(42, 187, 18, 15, '#991b1b');
-      pxRect(43, 188, 16, 13, '#dc2626');
-      pxRect(41, 185, 20, 4, '#ef4444');
-      pxRect(49, 185, 4, 17, '#fbbf24'); // 金色緞帶
-      pxRect(46, 182, 4, 3, '#fbbf24');
-      pxRect(52, 182, 4, 3, '#fbbf24');
-
-      // 左前小綠禮物盒
-      pxRect(62, 193, 13, 11, '#14532d');
-      pxRect(63, 194, 11, 9, '#16a34a');
-      pxRect(67, 193, 3, 11, '#f8fafc');
-      pxRect(62, 197, 13, 2, '#f8fafc');
-
-      // 右邊藍銀禮物盒
-      pxRect(114, 189, 16, 14, '#1e3a8a');
-      pxRect(115, 190, 14, 12, '#2563eb');
-      pxRect(113, 187, 18, 3, '#3b82f6');
-      pxRect(120, 187, 4, 16, '#e2e8f0');
-
-      // 右前小紫紅禮物盒
-      pxRect(132, 194, 12, 10, '#831843');
-      pxRect(133, 195, 10, 8, '#db2777');
-      pxRect(137, 194, 2, 10, '#fde047');
-
-      // 9. 樹頂閃耀像素大星星
-      const starGlow = Math.floor(time / 350) % 2 === 0;
-      if (starGlow) {
-        pxRect(89, 17, 2, 22, 'rgba(254, 240, 138, 0.35)');
-        pxRect(79, 27, 22, 2, 'rgba(254, 240, 138, 0.35)');
-      }
-      // 星星主體
-      pxRect(89, 20, 2, 16, '#fbbf24');
-      pxRect(87, 23, 6, 10, '#fbbf24');
-      pxRect(82, 26, 16, 4, '#fbbf24');
-      pxRect(85, 25, 10, 6, '#fef08a');
-      pxRect(88, 26, 4, 4, '#ffffff');
-
-      // 10. 樹上閃爍聖誕燈飾
-      fairyLights.forEach((light, idx) => {
-        const isOn = Math.floor(time / 450 + idx) % 2 === 0;
-        if (isOn) {
-          ctx.fillStyle = light.color;
-          ctx.fillRect(light.x, light.y, 2, 2);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-          ctx.fillRect(light.x, light.y, 1, 1);
-        } else {
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(light.x, light.y, 2, 2);
-        }
       });
-    }
 
-    // 繪製所有訪客掛上的裝飾品
-    function drawOrnaments(time) {
-      const searchLower = state.searchQuery.trim().toLowerCase();
+      // 6. 樹頂閃耀大星星
+      drawPixelStar(90, 31, tick);
 
-      state.ornaments.forEach(orn => {
+      // 7. 閃爍彩燈
+      fairyLights.forEach((l, idx) => {
+        const colorIdx = (idx + Math.floor(tick / 25)) % lightColors.length;
+        ctx.fillStyle = lightColors[colorIdx];
+        ctx.fillRect(l.x, l.y, 2, 2);
+      });
+
+      // 8. 樹下禮物盒
+      drawGiftBox(42, 195, 18, 15, '#ef4444', '#991b1b', '#fbbf24');
+      drawGiftBox(62, 200, 14, 11, '#3b82f6', '#1d4ed8', '#ffffff');
+      drawGiftBox(105, 197, 17, 14, '#10b981', '#047857', '#ef4444');
+      drawGiftBox(124, 193, 16, 18, '#a855f7', '#6b21a8', '#fef08a');
+
+      // 9. 繪製所有已掛上的裝飾品
+      const q = state.searchQuery.toLowerCase();
+      state.ornaments.forEach((orn) => {
         const sprite = ornamentSprites[orn.type] || ornamentSprites['red_ball'];
         const drawX = Math.round(orn.x - 6);
         const drawY = Math.round(orn.y - 6);
 
-        const isMatchedSearch = searchLower && orn.name.toLowerCase().includes(searchLower);
-        const isHighlighted = state.highlightedId === orn.id || isMatchedSearch;
-        const isActive = (state.hoveredOrnament && state.hoveredOrnament.id === orn.id) ||
-                         (state.pinnedOrnament && state.pinnedOrnament.id === orn.id);
+        const isMatch = q && orn.name.toLowerCase().includes(q);
+        const isHighlighted = state.highlightedId === orn.id || isMatch ||
+          (state.hoveredOrnament && state.hoveredOrnament.id === orn.id) ||
+          (state.pinnedOrnament && state.pinnedOrnament.id === orn.id);
 
-        // 若符合搜尋條件或被選中，繪製像素光環特效
-        if (isHighlighted || isActive) {
-          const pulse = Math.floor(time / 200) % 2 === 0;
-          ctx.strokeStyle = isActive ? '#ffffff' : (pulse ? '#fbbf24' : '#38bdf8');
+        if (isHighlighted) {
+          const ringPulse = Math.sin(tick * 0.15) > 0;
+          ctx.strokeStyle = ringPulse ? '#fef08a' : '#f59e0b';
           ctx.lineWidth = 1;
-          ctx.strokeRect(drawX - 2.5, drawY - 2.5, 17, 17);
-
-          // 搜尋命中時在上方加一個小指示箭頭
-          if (isHighlighted) {
-            const bounce = pulse ? 0 : 1;
-            pxRect(orn.x - 1, drawY - 7 + bounce, 3, 2, '#fbbf24');
-            pxRect(orn.x, drawY - 5 + bounce, 1, 2, '#fbbf24');
-          }
-        }
-
-        // 如果正在搜尋且不符合，稍微降低透明度突顯目標
-        if (searchLower && !isMatchedSearch) {
-          ctx.globalAlpha = 0.35;
+          ctx.strokeRect(drawX - 1.5, drawY - 1.5, 15, 15);
         }
 
         ctx.drawImage(sprite, drawX, drawY);
-        ctx.globalAlpha = 1.0;
       });
-    }
 
-    // 繪製滑鼠懸停時的半透明預覽裝飾
-    function drawPlacementPreview() {
-      if (!state.hoverPos) return;
-      // 若滑鼠正好在現有裝飾上，顯示檢視狀態，不顯示放置預覽
-      if (state.hoveredOrnament) return;
+      // 10. 滑鼠懸停在合法樹葉區時的半透明預覽掛點
+      if (state.hoverPos && !state.hoveredOrnament && isValidTreeSpot(state.hoverPos.x, state.hoverPos.y)) {
+        const previewSprite = ornamentSprites[state.selectedType] || ornamentSprites['red_ball'];
+        const px = Math.round(state.hoverPos.x - 6);
+        const py = Math.round(state.hoverPos.y - 6);
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(previewSprite, px, py);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px - 0.5, py - 0.5, 13, 13);
+        ctx.restore();
+      }
 
-      const { x, y } = state.hoverPos;
-      const valid = isValidTreeSpot(x, y);
-      const sprite = ornamentSprites[state.selectedType];
-
-      ctx.save();
-      ctx.globalAlpha = valid ? 0.85 : 0.35;
-      const drawX = Math.round(x - 6);
-      const drawY = Math.round(y - 6);
-      ctx.drawImage(sprite, drawX, drawY);
-
-      // 繪製放置框提示 (綠色=可放置, 紅色=請點樹上)
-      ctx.strokeStyle = valid ? '#4ade80' : '#f87171';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(drawX - 1.5, drawY - 1.5, 15, 15);
-      ctx.restore();
-    }
-
-    // 繪製與更新飄落雪花
-    function drawAndUpdateSnow() {
+      // 11. 飄落雪花
       ctx.fillStyle = '#ffffff';
-      snowflakes.forEach(flake => {
-        flake.y += flake.speedY;
-        flake.x += flake.drift;
-        if (flake.y > VH) {
-          flake.y = -2;
-          flake.x = Math.random() * VW;
+      snowflakes.forEach((f) => {
+        f.y += f.speedY;
+        f.x += Math.sin(tick * 0.03 + f.driftPhase) * 0.12;
+        if (f.y >= VH) {
+          f.y = -2;
+          f.x = (f.x + 31) % VW;
         }
-        if (flake.x < 0) flake.x = VW;
-        if (flake.x > VW) flake.x = 0;
-
-        ctx.fillRect(Math.round(flake.x), Math.round(flake.y), flake.size, flake.size);
+        if (f.x < 0) f.x += VW;
+        if (f.x >= VW) f.x -= VW;
+        ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
       });
     }
 
-    // 主動畫迴圈
-    function animate(time) {
-      ctx.clearRect(0, 0, VW, VH);
-      drawScene(time);
-      drawOrnaments(time);
-      drawPlacementPreview();
-      drawAndUpdateSnow();
+    let animTick = 0;
+    function animate() {
+      animTick++;
+      drawScene(animTick);
       requestAnimationFrame(animate);
     }
 
     // ==========================================
-    // 5. UI 互動與 Tooltip 小卡控制
+    // 5. UI 元件渲染與座標互動輔助函式
     // ==========================================
-    const tooltipEl = document.getElementById('ornamentTooltip');
-    const tooltipIcon = document.getElementById('tooltipIcon');
-    const tooltipName = document.getElementById('tooltipName');
-    const tooltipTime = document.getElementById('tooltipTime');
-    const tooltipMessage = document.getElementById('tooltipMessage');
-    const canvasWrapper = document.getElementById('canvas-wrapper');
-
-    const TYPE_EMOJI_MAP = {
-      red_ball: '🔴',
-      blue_snow: '❄️',
-      candy_cane: '🍬',
-      gingerbread: '🍪',
-      gold_bell: '🔔',
-      pixel_heart: '❤️',
-      mini_sock: '🧦',
-      mini_star: '⭐'
-    };
-
-    function formatRelativeTime(ts) {
-      if (!ts) return '剛剛';
-      let millis = Date.now();
-      if (typeof ts === 'number') {
-        millis = ts;
-      } else if (typeof ts === 'string') {
-        const parsed = Date.parse(ts);
-        millis = isNaN(parsed) ? Date.now() : parsed;
-      } else if (ts && ts.toMillis) {
-        millis = ts.toMillis();
-      }
-      const diffSec = Math.max(1, Math.floor((Date.now() - millis) / 1000));
-      if (diffSec < 60) return '剛剛';
-      if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分鐘前`;
-      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小時前`;
-      return `${Math.floor(diffSec / 86400)} 天前`;
-    }
-
-    function showOrnamentCard(orn) {
-      if (!orn) {
-        tooltipEl.classList.add('hidden');
-        return;
-      }
-      tooltipIcon.textContent = TYPE_EMOJI_MAP[orn.type] || '🎄';
-      tooltipName.textContent = orn.name;
-      tooltipTime.textContent = orn.isDemo ? '示範祝福' : formatRelativeTime(orn.createdAt);
-      tooltipMessage.textContent = orn.message || '聖誕快樂！平安喜樂 ✨';
-
-      // 計算對話框位置（避免超出畫布邊界）
-      const rect = canvasWrapper.getBoundingClientRect();
-      const pxX = (orn.x / VW) * rect.width;
-      const pxY = (orn.y / VH) * rect.height;
-
-      tooltipEl.classList.remove('hidden');
-      const cardW = tooltipEl.offsetWidth || 220;
-      const cardH = tooltipEl.offsetHeight || 90;
-
-      let left = pxX - cardW / 2;
-      if (left < 8) left = 8;
-      if (left + cardW > rect.width - 8) left = rect.width - cardW - 8;
-
-      let top = pxY - cardH - 18;
-      if (top < 8) {
-        top = pxY + 18; // 若太靠近樹頂，改顯示在裝飾下方
-      }
-
-      tooltipEl.style.left = `${left}px`;
-      tooltipEl.style.top = `${top}px`;
-    }
-
-    // 自訂 Toast 訊息通知 (絕不使用 alert)
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const colors = {
-        info: 'bg-[#1e293b] border-sky-400 text-sky-100',
-        success: 'bg-[#14532d] border-emerald-400 text-emerald-100',
-        warn: 'bg-[#78350f] border-amber-400 text-amber-100',
-        error: 'bg-[#7f1d1d] border-rose-400 text-rose-100'
-      };
-      toast.className = `border-3 px-4 py-2.5 text-xs sm:text-sm shadow-xl transition-all duration-200 border-2 ${colors[type] || colors.info}`;
-      toast.style.boxShadow = '0 4px 0 #000';
-      toast.textContent = msg;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 220);
-      }, 2800);
-    }
-
-    // 將滑鼠/觸控事件轉換為 180x240 虛擬座標
     function getVirtualCoords(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
       const vx = ((clientX - rect.left) / rect.width) * VW;
@@ -1231,43 +1004,40 @@ function doPost(e) {
       return { x: vx, y: vy };
     }
 
-    // 尋找距離某點最近的現有裝飾品 (半徑 8 虛擬像素內)
     function findOrnamentAt(vx, vy) {
-      // 從最後掛上的（最上層）開始找
+      // 從最上層（最後掛上的）往回尋找
       for (let i = state.ornaments.length - 1; i >= 0; i--) {
-        const orn = state.ornaments[i];
-        const dist = Math.hypot(orn.x - vx, orn.y - vy);
-        if (dist <= 7.5) {
-          return orn;
+        const o = state.ornaments[i];
+        if (Math.abs(o.x - vx) <= 7 && Math.abs(o.y - vy) <= 7) {
+          return o;
         }
       }
       return null;
     }
 
-    // 渲染右側裝飾品選擇盤
     function renderOrnamentPalette() {
-      const paletteEl = document.getElementById('ornamentPalette');
-      paletteEl.innerHTML = '';
+      const container = document.getElementById('ornamentPalette');
+      container.innerHTML = '';
 
-      ORNAMENT_TYPES.forEach(item => {
+      ORNAMENT_TYPES.forEach((item) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `ornament-slot p-2 flex flex-col items-center justify-center gap-1.5 cursor-pointer ${state.selectedType === item.id ? 'selected' : ''}`;
+        btn.className = `ornament-slot p-2 flex flex-col items-center justify-center gap-1 cursor-pointer ${state.selectedType === item.id ? 'selected' : ''}`;
         btn.title = item.name;
 
-        // 產生放大 3 倍 (36x36) 的清晰像素預覽圖
-        const previewCanvas = document.createElement('canvas');
-        previewCanvas.width = 36;
-        previewCanvas.height = 36;
-        const pctx = previewCanvas.getContext('2d');
-        pctx.imageSmoothingEnabled = false;
-        pctx.drawImage(ornamentSprites[item.id], 0, 0, 36, 36);
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = 12;
+        iconCanvas.height = 12;
+        iconCanvas.className = 'w-8 h-8 sm:w-9 sm:h-9';
+        const ictx = iconCanvas.getContext('2d');
+        ictx.imageSmoothingEnabled = false;
+        ictx.drawImage(ornamentSprites[item.id], 0, 0);
 
         const label = document.createElement('span');
-        label.className = 'text-[11px] sm:text-xs text-slate-200 truncate w-full text-center';
+        label.className = 'text-[10px] sm:text-xs text-slate-200 truncate w-full text-center';
         label.textContent = item.name;
 
-        btn.appendChild(previewCanvas);
+        btn.appendChild(iconCanvas);
         btn.appendChild(label);
 
         btn.addEventListener('click', () => {
@@ -1276,54 +1046,91 @@ function doPost(e) {
           renderOrnamentPalette();
         });
 
-        paletteEl.appendChild(btn);
+        container.appendChild(btn);
       });
     }
 
-    // 更新右側最新祝福列表與總數
+    function formatRelativeTime(ts) {
+      if (!ts) return '剛剛';
+      const date = new Date(ts);
+      if (isNaN(date.getTime())) return '剛剛';
+      const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+      if (diffSec < 60) return '剛剛';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分鐘前`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小時前`;
+      return `${date.getMonth() + 1}/${date.getDate()}`;
+    }
+
+    function showOrnamentCard(orn) {
+      const tooltip = document.getElementById('ornamentTooltip');
+      if (!orn) {
+        tooltip.classList.add('hidden');
+        return;
+      }
+
+      const typeInfo = ORNAMENT_TYPES.find((t) => t.id === orn.type) || ORNAMENT_TYPES[0];
+      document.getElementById('tooltipIcon').textContent = '🎄';
+      document.getElementById('tooltipName').textContent = orn.name;
+      document.getElementById('tooltipTime').textContent = `${typeInfo.name} • ${formatRelativeTime(orn.createdAt)}`;
+      document.getElementById('tooltipMessage').textContent = orn.message || '聖誕快樂！✨';
+
+      // 根據裝飾位置自動決定卡片出現在上方或下方，避免超出畫布
+      const leftPct = Math.min(62, Math.max(4, (orn.x / VW) * 100 - 18));
+      const topPct = orn.y > 125 ? ((orn.y / VH) * 100 - 34) : ((orn.y / VH) * 100 + 6);
+
+      tooltip.style.left = `${leftPct}%`;
+      tooltip.style.top = `${Math.max(3, Math.min(72, topPct))}%`;
+      tooltip.classList.remove('hidden');
+    }
+
     function updateSidebarList() {
       const totalEl = document.getElementById('totalCount');
       const listEl = document.getElementById('recentList');
-      totalEl.textContent = state.ornaments.length;
+      const realOrnaments = state.ornaments.filter((o) => !o.isDemo);
+      totalEl.textContent = realOrnaments.length;
 
-      const toTimestamp = (val) => {
-        if (!val) return 0;
-        if (typeof val === 'number') return val;
-        if (typeof val === 'string') {
-          const p = Date.parse(val);
-          return isNaN(p) ? 0 : p;
-        }
-        return val.toMillis ? val.toMillis() : 0;
-      };
-
-      // 依時間新到舊排序
-      const sorted = [...state.ornaments].sort((a, b) => toTimestamp(b.createdAt) - toTimestamp(a.createdAt));
+      const displayList = [...state.ornaments].reverse();
+      if (displayList.length === 0) {
+        listEl.innerHTML = '<div class="text-center text-slate-500 py-4 text-xs">還沒有人掛上裝飾，快搶頭香！🎄</div>';
+        return;
+      }
 
       listEl.innerHTML = '';
-      sorted.slice(0, 30).forEach(orn => {
+      displayList.forEach((orn) => {
+        const typeInfo = ORNAMENT_TYPES.find((t) => t.id === orn.type) || ORNAMENT_TYPES[0];
         const row = document.createElement('div');
-        row.className = 'bg-[#0b1120] hover:bg-[#1e293b] border border-slate-700 px-2.5 py-2 flex items-start gap-2 cursor-pointer transition-colors';
-        row.innerHTML = `
-          <span class="text-base leading-none mt-0.5">${TYPE_EMOJI_MAP[orn.type] || '🎄'}</span>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-1">
-              <span class="font-bold text-amber-300 text-xs truncate">${escapeHTML(orn.name)}</span>
-              <span class="text-[10px] text-slate-500 shrink-0">${orn.isDemo ? '示範' : formatRelativeTime(orn.createdAt)}</span>
-            </div>
-            <p class="text-xs text-slate-300 truncate mt-0.5">${escapeHTML(orn.message || '聖誕快樂！✨')}</p>
+        row.className = 'bg-[#0b1120] hover:bg-[#1e293b] border-2 border-slate-700 hover:border-amber-400/80 p-2 flex items-start gap-2.5 cursor-pointer transition-colors';
+
+        const miniCanvas = document.createElement('canvas');
+        miniCanvas.width = 12;
+        miniCanvas.height = 12;
+        miniCanvas.className = 'w-6 h-6 shrink-0 mt-0.5';
+        const mctx = miniCanvas.getContext('2d');
+        mctx.imageSmoothingEnabled = false;
+        mctx.drawImage(ornamentSprites[orn.type] || ornamentSprites['red_ball'], 0, 0);
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'flex-1 min-w-0';
+        infoDiv.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold text-amber-300 text-xs truncate">${escapeHTML(orn.name)}</span>
+            <span class="text-[10px] text-slate-400 shrink-0">${typeInfo.name}</span>
           </div>
+          <p class="text-xs text-slate-300 truncate mt-0.5">${escapeHTML(orn.message || '聖誕快樂！')}</p>
         `;
 
+        row.appendChild(miniCanvas);
+        row.appendChild(infoDiv);
+
         row.addEventListener('click', () => {
-          state.highlightedId = orn.id;
           state.pinnedOrnament = orn;
+          state.highlightedId = orn.id;
           audioEngine.playPopSound();
           showOrnamentCard(orn);
-          // 滾動到畫布檢視
-          canvasWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
           setTimeout(() => {
             if (state.highlightedId === orn.id) state.highlightedId = null;
-          }, 4000);
+          }, 3000);
         });
 
         listEl.appendChild(row);
@@ -1331,76 +1138,54 @@ function doPost(e) {
     }
 
     function escapeHTML(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const borderColors = {
+        success: 'border-emerald-400 bg-[#06281e] text-emerald-100',
+        warn: 'border-amber-400 bg-[#2b1d08] text-amber-100',
+        error: 'border-rose-400 bg-[#2c0b14] text-rose-100',
+        info: 'border-sky-400 bg-[#0c1e35] text-sky-100'
+      };
+      toast.className = `border-3 px-4 py-2.5 text-xs sm:text-sm shadow-xl transition-opacity duration-300 ${borderColors[type] || borderColors.info}`;
+      toast.style.borderWidth = '3px';
+      toast.textContent = message;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
     }
 
     // ==========================================
-    // 6. Google Apps Script 試算表 API 串接與本機預覽備援
+    // 6. Google Apps Script 試算表 API 串接
     // ==========================================
     let pollTimer = null;
-
-    // 取得目前生效的 GAS 網址（優先順序: URL ?gas= 參數 > localStorage > DEFAULT_GAS_URL）
-    function resolveInitialGasUrl() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const paramGas = urlParams.get('gas');
-      if (paramGas && paramGas.trim().startsWith('http')) {
-        const cleaned = paramGas.trim();
-        localStorage.setItem(STORAGE_GAS_URL_KEY, cleaned);
-        return cleaned;
-      }
-      const saved = localStorage.getItem(STORAGE_GAS_URL_KEY);
-      if (saved && saved.trim().startsWith('http')) {
-        return saved.trim();
-      }
-      return (DEFAULT_GAS_URL || '').trim();
-    }
 
     function updateConnectionStatusUI(mode, customText) {
       const statusEl = document.getElementById('connectionStatus');
       if (mode === 'gas_connected') {
-        statusEl.className = 'flex items-center gap-1.5 text-emerald-400 hover:underline cursor-pointer text-left';
-        statusEl.innerHTML = `<span class="w-2 h-2 bg-emerald-400 inline-block animate-pulse"></span><span>${customText || '已連線 Google 試算表資料庫 (即時同步)'}</span>`;
+        statusEl.className = 'flex items-center gap-1.5 text-emerald-400 text-left';
+        statusEl.innerHTML = `<span class="w-2 h-2 bg-emerald-400 inline-block animate-pulse"></span><span>${customText || '已連線至共享聖誕樹 (即時同步中)'}</span>`;
       } else if (mode === 'gas_syncing') {
-        statusEl.className = 'flex items-center gap-1.5 text-sky-300 hover:underline cursor-pointer text-left';
-        statusEl.innerHTML = `<span class="w-2 h-2 bg-sky-400 inline-block animate-ping"></span><span>${customText || '正在與 Google 試算表同步中...'}</span>`;
-      } else if (mode === 'gas_error') {
-        statusEl.className = 'flex items-center gap-1.5 text-rose-400 hover:underline cursor-pointer text-left';
-        statusEl.innerHTML = `<span class="w-2 h-2 bg-rose-400 inline-block"></span><span>${customText || '試算表連線失敗，點擊檢查 GAS 設定'}</span>`;
+        statusEl.className = 'flex items-center gap-1.5 text-sky-300 text-left';
+        statusEl.innerHTML = `<span class="w-2 h-2 bg-sky-400 inline-block animate-ping"></span><span>${customText || '正在同步聖誕樹上的祝福...'}</span>`;
       } else {
-        statusEl.className = 'flex items-center gap-1.5 text-amber-300 hover:underline cursor-pointer text-left';
-        statusEl.innerHTML = `<span class="w-2 h-2 bg-amber-400 inline-block animate-pulse"></span><span>${customText || '目前為本機預覽模式，點擊設定可串接 Google 試算表'}</span>`;
+        statusEl.className = 'flex items-center gap-1.5 text-amber-300 text-left';
+        statusEl.innerHTML = `<span class="w-2 h-2 bg-amber-400 inline-block animate-pulse"></span><span>${customText || '連線稍有延遲，點擊右上角可重新同步'}</span>`;
       }
-    }
-
-    // 讀取本機 LocalStorage 資料
-    function loadLocalPreviewOrnaments() {
-      try {
-        const raw = localStorage.getItem(STORAGE_LOCAL_ORNAMENTS_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            state.hasRealData = true;
-            state.ornaments = [...DEMO_ORNAMENTS, ...parsed];
-            updateSidebarList();
-            return;
-          }
-        }
-      } catch (e) {}
-      state.hasRealData = false;
-      state.ornaments = [...DEMO_ORNAMENTS];
-      updateSidebarList();
     }
 
     // 從 Google Apps Script 試算表 API 拉取資料 (GET)
     async function fetchOrnamentsFromGAS(silent = false) {
-      if (!state.gasUrl) {
-        updateConnectionStatusUI('local');
-        loadLocalPreviewOrnaments();
-        return false;
-      }
-
       if (state.isSyncing) return false;
       state.isSyncing = true;
 
@@ -1411,9 +1196,9 @@ function doPost(e) {
       }
 
       try {
-        // 加上時間戳避免快取
-        const separator = state.gasUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${state.gasUrl}${separator}_t=${Date.now()}`, {
+        // 加上時間戳避免瀏覽器快取
+        const separator = GAS_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${GAS_URL}${separator}_t=${Date.now()}`, {
           method: 'GET',
           redirect: 'follow'
         });
@@ -1423,11 +1208,12 @@ function doPost(e) {
         }
 
         const json = await res.json();
-        if (json.status !== 'success' || !Array.isArray(json.data)) {
+        const rawList = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : null);
+        if (!rawList) {
           throw new Error(json.message || '回傳格式不正確');
         }
 
-        const validItems = json.data
+        const validItems = rawList
           .filter(row => row && row.name && !isNaN(Number(row.x)) && !isNaN(Number(row.y)))
           .map((row, idx) => ({
             id: String(row.id || `gas-${idx}`),
@@ -1450,14 +1236,14 @@ function doPost(e) {
         updateSidebarList();
         updateConnectionStatusUI('gas_connected');
         if (!silent) {
-          showToast(`已成功從 Google 試算表同步 ${validItems.length} 筆祝福！🎄`, 'success');
+          showToast(`已成功同步 ${validItems.length} 筆聖誕祝福！🎄`, 'success');
         }
         return true;
       } catch (err) {
-        console.error('讀取 Google 試算表失敗:', err);
+        console.error('讀取共享聖誕樹資料失敗:', err);
         updateConnectionStatusUI('gas_error');
         if (!silent) {
-          showToast('讀取 Google 試算表失敗，請確認部署網址與「所有人」權限設定！', 'error');
+          showToast('同步稍有延遲，請稍後再按一次「🔄 同步」試試看！', 'error');
         }
         return false;
       } finally {
@@ -1468,16 +1254,14 @@ function doPost(e) {
 
     function startPollingGAS() {
       if (pollTimer) clearInterval(pollTimer);
-      if (state.gasUrl) {
-        pollTimer = setInterval(() => {
-          if (!state.isSaving) {
-            fetchOrnamentsFromGAS(true);
-          }
-        }, POLL_INTERVAL_MS);
-      }
+      pollTimer = setInterval(() => {
+        if (!state.isSaving) {
+          fetchOrnamentsFromGAS(true);
+        }
+      }, POLL_INTERVAL_MS);
     }
 
-    // 儲存新裝飾品到 Google 試算表 (POST) 或本機預覽
+    // 儲存新裝飾品到 Google 試算表 (POST)
     async function placeNewOrnament(vx, vy) {
       if (state.isSaving) return;
 
@@ -1525,50 +1309,41 @@ function doPost(e) {
       updateSidebarList();
 
       try {
-        if (state.gasUrl) {
-          bannerText.textContent = '⏳ 正在將你的裝飾寫入 Google 試算表中...';
-          // 使用 text/plain;charset=utf-8 避開 CORS 預檢請求
-          const res = await fetch(state.gasUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'text/plain;charset=utf-8'
-            },
-            body: JSON.stringify({
-              name: newOrnamentData.name,
-              message: newOrnamentData.message,
-              type: newOrnamentData.type,
-              x: newOrnamentData.x,
-              y: newOrnamentData.y
-            })
-          });
+        bannerText.textContent = '⏳ 正在將你的裝飾掛上共享聖誕樹...';
+        // 使用 text/plain;charset=utf-8 避開 CORS 預檢請求
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            name: newOrnamentData.name,
+            message: newOrnamentData.message,
+            type: newOrnamentData.type,
+            x: newOrnamentData.x,
+            y: newOrnamentData.y
+          })
+        });
 
-          const json = await res.json();
-          if (json.status !== 'success') {
-            throw new Error(json.message || '試算表寫入失敗');
-          }
-
-          // 用後端回傳的正式資料替換暫時資料
-          const savedItem = json.item ? {
-            ...newOrnamentData,
-            id: String(json.item.id || tempId),
-            createdAt: json.item.createdAt || newOrnamentData.createdAt
-          } : newOrnamentData;
-
-          state.hasRealData = true;
-          state.ornaments = state.ornaments.map(o => o.id === tempId ? savedItem : o);
-          state.pinnedOrnament = savedItem;
-          state.highlightedId = savedItem.id;
-          showOrnamentCard(savedItem);
-          updateSidebarList();
-          showToast(`太棒了！${name} 的裝飾已寫入 Google 試算表 🎄✨`, 'success');
-        } else {
-          // 本機預覽模式：存入 localStorage
-          const existingLocal = JSON.parse(localStorage.getItem(STORAGE_LOCAL_ORNAMENTS_KEY) || '[]');
-          existingLocal.push(newOrnamentData);
-          localStorage.setItem(STORAGE_LOCAL_ORNAMENTS_KEY, JSON.stringify(existingLocal));
-          state.hasRealData = true;
-          showToast(`已掛上 ${name} 的裝飾（本機預覽模式）🎄`, 'success');
+        const json = await res.json();
+        if (json.status && json.status !== 'success') {
+          throw new Error(json.message || '寫入失敗');
         }
+
+        // 用後端回傳的正式資料替換暫時資料
+        const savedItem = json.item ? {
+          ...newOrnamentData,
+          id: String(json.item.id || tempId),
+          createdAt: json.item.createdAt || newOrnamentData.createdAt
+        } : newOrnamentData;
+
+        state.hasRealData = true;
+        state.ornaments = state.ornaments.map(o => o.id === tempId ? savedItem : o);
+        state.pinnedOrnament = savedItem;
+        state.highlightedId = savedItem.id;
+        showOrnamentCard(savedItem);
+        updateSidebarList();
+        showToast(`太棒了！${name} 的裝飾已成功掛上聖誕樹 🎄✨`, 'success');
 
         setTimeout(() => {
           state.highlightedId = null;
@@ -1580,7 +1355,7 @@ function doPost(e) {
         state.pinnedOrnament = null;
         showOrnamentCard(null);
         updateSidebarList();
-        showToast('寫入 Google 試算表失敗，請檢查 GAS 網址或權限設定！', 'error');
+        showToast('掛上裝飾時連線失敗，請稍後再試一次！', 'error');
       } finally {
         state.isSaving = false;
         bannerText.textContent = '點擊聖誕樹上的綠色枝葉，即可掛上你選的裝飾品！';
@@ -1597,13 +1372,90 @@ function doPost(e) {
 
       const hit = findOrnamentAt(pos.x, pos.y);
       state.hoveredOrnament = hit;
-
-    // 分享網址按鈕 (若已設定 GAS 網址，自動附帶 ?gas=... 讓朋友開啟即連線同一張試算表)
-    document.getElementById('shareBtn').addEventListener('click', () => {
-      let shareUrl = window.location.origin + window.location.pathname;
-      if (state.gasUrl) {
-        shareUrl += `?gas=${encodeURIComponent(state.gasUrl)}`;
+      if (hit) {
+        canvas.style.cursor = 'pointer';
+        showOrnamentCard(hit);
+      } else {
+        canvas.style.cursor = isValidTreeSpot(pos.x, pos.y) ? 'crosshair' : 'default';
+        if (state.pinnedOrnament) {
+          showOrnamentCard(state.pinnedOrnament);
+        } else {
+          showOrnamentCard(null);
+        }
       }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      state.hoverPos = null;
+      state.hoveredOrnament = null;
+      if (state.pinnedOrnament) {
+        showOrnamentCard(state.pinnedOrnament);
+      } else {
+        showOrnamentCard(null);
+      }
+    });
+
+    // 畫布點擊：若點到現有裝飾則固定顯示祝福卡片；若點樹葉空白處則掛上新裝飾
+    canvas.addEventListener('click', (e) => {
+      const pos = getVirtualCoords(e.clientX, e.clientY);
+      const hit = findOrnamentAt(pos.x, pos.y);
+
+      if (hit) {
+        state.pinnedOrnament = hit;
+        audioEngine.playPopSound();
+        showOrnamentCard(hit);
+      } else {
+        state.pinnedOrnament = null;
+        showOrnamentCard(null);
+        placeNewOrnament(pos.x, pos.y);
+      }
+    });
+
+    // 手機觸控支援
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        const touch = e.touches[0];
+        const pos = getVirtualCoords(touch.clientX, touch.clientY);
+        state.hoverPos = pos;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', () => {
+      state.hoverPos = null;
+    });
+
+    // 背景音樂切換
+    const bgmToggleBtn = document.getElementById('bgmToggleBtn');
+    const bgmIcon = document.getElementById('bgmIcon');
+    const bgmText = document.getElementById('bgmText');
+    bgmToggleBtn.addEventListener('click', () => {
+      const playing = audioEngine.toggleBGM();
+      bgmIcon.textContent = playing ? '🎵' : '🔇';
+      bgmText.textContent = playing ? '音樂: 開' : '音樂: 關';
+      showToast(playing ? '已開啟 8-bit 聖誕音樂盒 🎶' : '已關閉背景音樂', 'info');
+    });
+
+    // 留念截圖下載（放大 4 倍輸出無模糊 PNG 像素圖）
+    document.getElementById('screenshotBtn').addEventListener('click', () => {
+      const scale = 4;
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = VW * scale;
+      exportCanvas.height = VH * scale;
+      const ectx = exportCanvas.getContext('2d');
+      ectx.imageSmoothingEnabled = false;
+      ectx.drawImage(canvas, 0, 0, VW * scale, VH * scale);
+
+      const link = document.createElement('a');
+      link.download = `pixel-christmas-tree-${Date.now()}.png`;
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+      audioEngine.playPopSound();
+      showToast('已下載高畫質像素聖誕樹紀念照！📸', 'success');
+    });
+
+    // 分享網址按鈕（複製乾淨網頁連結）
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      const shareUrl = window.location.origin + window.location.pathname;
       const shareText = `快來一起裝飾這棵復古像素聖誕樹，掛上你的專屬裝飾與名字吧！🎄✨ ${shareUrl}`;
       const tempInput = document.createElement('textarea');
       tempInput.value = shareText;
@@ -1611,96 +1463,15 @@ function doPost(e) {
       tempInput.select();
       try {
         document.execCommand('copy');
-        showToast(
-          state.gasUrl
-            ? '已複製含試算表連線的邀請連結！朋友打開即可一起裝飾 🔗'
-            : '已複製邀請訊息與網址！🔗',
-          'success'
-        );
+        showToast('已複製邀請訊息與網址！🔗', 'success');
       } catch (err) {
         showToast('請複製瀏覽器上方網址分享給朋友喔！', 'info');
       }
       document.body.removeChild(tempInput);
     });
 
-    // GAS 試算表設定彈窗控制
-    const gasModal = document.getElementById('gasSettingsModal');
-    const gasUrlInput = document.getElementById('gasUrlInput');
-
-    function openGasModal() {
-      gasUrlInput.value = state.gasUrl || '';
-      gasModal.classList.remove('hidden');
-    }
-
-    function closeGasModal() {
-      gasModal.classList.add('hidden');
-    }
-
-    document.getElementById('openGasModalBtn').addEventListener('click', openGasModal);
-    document.getElementById('connectionStatus').addEventListener('click', openGasModal);
-    document.getElementById('closeGasModalBtn').addEventListener('click', closeGasModal);
-
-    // 點擊遮罩背景關閉彈窗
-    gasModal.addEventListener('click', (e) => {
-      if (e.target === gasModal) closeGasModal();
-    });
-
-    // 測試連線並儲存 GAS 網址
-    document.getElementById('saveAndTestGasBtn').addEventListener('click', async () => {
-      const inputVal = gasUrlInput.value.trim();
-      if (!inputVal) {
-        showToast('請先貼上 Google Apps Script 部署網址（結尾為 /exec）！', 'warn');
-        gasUrlInput.focus();
-        return;
-      }
-      if (!inputVal.startsWith('https://script.google.com/')) {
-        showToast('網址格式似乎不正確，應為 https://script.google.com/... 開頭', 'warn');
-      }
-
-      state.gasUrl = inputVal;
-      localStorage.setItem(STORAGE_GAS_URL_KEY, inputVal);
-      const ok = await fetchOrnamentsFromGAS(false);
-      if (ok) {
-        startPollingGAS();
-        closeGasModal();
-      }
-    });
-
-    // 切換回本機預覽模式
-    document.getElementById('resetLocalModeBtn').addEventListener('click', () => {
-      state.gasUrl = '';
-      gasUrlInput.value = '';
-      localStorage.removeItem(STORAGE_GAS_URL_KEY);
-      if (pollTimer) clearInterval(pollTimer);
-      updateConnectionStatusUI('local');
-      loadLocalPreviewOrnaments();
-      showToast('已切換為本機預覽模式 🎄', 'info');
-      closeGasModal();
-    });
-
-    // 一鍵複製 GAS 程式碼範本
-    document.getElementById('copyGasCodeBtn').addEventListener('click', () => {
-      const codeText = document.getElementById('gasCodeSnippet').textContent;
-      const tempArea = document.createElement('textarea');
-      tempArea.value = codeText;
-      document.body.appendChild(tempArea);
-      tempArea.select();
-      try {
-        document.execCommand('copy');
-        showToast('已複製 Google Apps Script 程式碼！快貼到試算表部署吧 📋', 'success');
-      } catch (e) {
-        showToast('複製失敗，請手動全選程式碼複製', 'error');
-      }
-      document.body.removeChild(tempArea);
-    });
-
     // 手動同步按鈕
     document.getElementById('refreshBtn').addEventListener('click', () => {
-      if (!state.gasUrl) {
-        showToast('目前為本機預覽模式，請先設定 Google 試算表網址 ⚙️', 'info');
-        openGasModal();
-        return;
-      }
       fetchOrnamentsFromGAS(false);
     });
 
@@ -1744,14 +1515,8 @@ function doPost(e) {
     // ==========================================
     window.addEventListener('load', () => {
       renderOrnamentPalette();
-      state.gasUrl = resolveInitialGasUrl();
-      if (state.gasUrl) {
-        fetchOrnamentsFromGAS(true);
-        startPollingGAS();
-      } else {
-        updateConnectionStatusUI('local');
-        loadLocalPreviewOrnaments();
-      }
+      fetchOrnamentsFromGAS(true);
+      startPollingGAS();
       requestAnimationFrame(animate);
     });
   </script>
